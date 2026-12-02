@@ -31,14 +31,21 @@
     <p class="muted s" id="counts">Abriendo el catálogo…</p>
     <form role="search" onsubmit="return false">
       <label class="sr" id="lbl-q" for="q">Buscar</label>
-      <input id="q" type="search" enterkeyhint="search" placeholder="Buscar: explicar, verificar, /plan…" autocomplete="off">
+      <input id="q" type="search" enterkeyhint="search" placeholder="Buscar: explicar, imagen, /plan…" autocomplete="off">
     </form>
   </header>
 
-  <p class="muted s mt3" id="legend">Verde: comando real de una app. Ámbar: instrucción para cualquier chatbot. Naranja: no verificado, puede no hacer nada.</p>
+  <section class="howto mt3" id="howto">
+    <p class="howto-title">Cómo se usa</p>
+    <ol>
+      <li>Toca <b>Copiar</b> en cualquier atajo.</li>
+      <li>Pégalo en ChatGPT, Gemini o la IA que uses.</li>
+      <li>Junto al atajo escribe tu tema y envíalo.</li>
+    </ol>
+    <p class="howto-ex">Ejemplo: <b>/infographic perros</b> → te da un resumen visual (infografía) sobre perros.</p>
+  </section>
 
-  <div class="chips mt3" id="intents" role="toolbar" aria-label="Filtrar por intención"></div>
-  <div class="chips mt2" id="levels" role="toolbar" aria-label="Filtrar por nivel"></div>
+  <div class="chips mt3" id="intents" role="toolbar" aria-label="Filtrar por tema"></div>
 
   <div class="row mt2 gap">
     <label class="sr" id="lbl-cat" for="cat">Categoría</label>

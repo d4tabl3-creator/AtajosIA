@@ -88,3 +88,14 @@ pre { margin: .75rem 0 0; overflow-x: auto; border-radius: .75rem; background: v
 .box { margin-top: .75rem; border-radius: 1rem; border: 1px dashed var(--line); background: var(--card); padding: 1.5rem; text-align: center; }
 .foot { margin-top: 3rem; text-align: center; }
 .star { color: var(--accent); }
+.howto { border-radius: 1rem; border: 2px solid var(--accent); background: var(--card); padding: 1rem 1.1rem; }
+.howto-title { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); }
+.howto ol { margin: .5rem 0 0; padding-left: 1.4rem; font-size: 1.05rem; line-height: 1.6; }
+.howto-ex { margin-top: .6rem; font-size: 1rem; color: var(--muted); }
+.howto-ex b { color: var(--ink); }
+.row.center { align-items: center; }
+.card { border-left-width: 1px; }
+.copy { flex-shrink: 0; min-width: 6.5rem; font-size: 1rem; }
+.what { font-size: 1.05rem; }
+.lbl { font-weight: 700; color: var(--ink); }
+.star { font-weight: 700; margin-bottom: .25rem; }
