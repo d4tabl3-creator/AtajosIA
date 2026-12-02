@@ -1,45 +1,81 @@
 (function () {
   "use strict";
 
+  // Idioma: inglés si el teléfono/navegador está en inglés; español en cualquier otro caso.
+  var EN = (function () {
+    try {
+      var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+      return /^en\b/i.test(String(langs[0] || ""));
+    } catch (e) { return false; }
+  })();
+  function L(es, en) { return EN ? en : es; }
+
   var PAGE = 12;
-  var PRIORITY = [
-    "Comandos nativos de ChatGPT (escritorio)",
-    "Comandos nativos de Claude Code",
-    "Códigos de Gemini no verificados",
-    "No verificado o ambiguo",
-  ];
+  var PRIORITY = EN
+    ? ["Native ChatGPT commands (desktop)", "Native Claude Code commands", "Unverified Gemini codes", "Unverified or ambiguous"]
+    : ["Comandos nativos de ChatGPT (escritorio)", "Comandos nativos de Claude Code", "Códigos de Gemini no verificados", "No verificado o ambiguo"];
   // Fichas destacadas: aparecen primero, en este orden (por número de ficha).
   var FEATURED = [370, 301, 211, 299, 296, 281, 74, 337, 42, 203, 52, 78];
-  var LEVEL_LABEL = { native: "Nativo", community: "Atajo comunitario", unverified: "No verificado" };
+  var LEVEL_LABEL = {
+    native: L("Nativo", "Native"),
+    community: L("Atajo comunitario", "Community shortcut"),
+    unverified: L("No verificado", "Unverified"),
+  };
   var WHY = {
-    native:
+    native: L(
       "Funciona solo si esa aplicación tiene el comando en su menú. Elegirlo ejecuta una acción del programa. No vuelve al modelo más listo.",
-    community:
+      "It only works if that app has the command in its menu. Choosing it runs an action in the program. It does not make the model smarter."),
+    community: L(
       "Funciona en cualquier chatbot porque es una instrucción escrita como si fuera un comando. No hay un interruptor oculto detrás de la barra.",
-    unverified:
+      "It works in any chatbot because it is an instruction written as if it were a command. There is no hidden switch behind the slash."),
+    unverified: L(
       "Circula en listas de internet sin una página del fabricante que lo confirme. Si no pasa nada, ese es el resultado esperado.",
+      "It circulates in online lists with no page from the maker confirming it. If nothing happens, that is the expected result."),
   };
   var NOT_PROMISE = {
-    native: "No promete mejor razonamiento ni un modo secreto. Si tu app o tu plan no lo incluyen, no hace nada.",
-    community: "No promete exactitud. Si pides hechos, pide también fuentes o que marque lo que no pudo comprobar.",
-    unverified: "No promete ningún efecto. No lo uses para una decisión importante.",
+    native: L("No promete mejor razonamiento ni un modo secreto. Si tu app o tu plan no lo incluyen, no hace nada.",
+      "It does not promise better reasoning or a secret mode. If your app or plan does not include it, it does nothing."),
+    community: L("No promete exactitud. Si pides hechos, pide también fuentes o que marque lo que no pudo comprobar.",
+      "It does not promise accuracy. If you ask for facts, also ask for sources or for it to flag what it could not check."),
+    unverified: L("No promete ningún efecto. No lo uses para una decisión importante.",
+      "It promises no effect. Do not use it for an important decision."),
   };
   var INTENT_WORDS = {
-    explicar: "explicar aprender enseñar",
-    verificar: "verificar comprobar fuente verdad",
-    escribir: "escribir mejorar texto redactar",
-    planificar: "planificar plan organizar decidir",
-    imagen: "imagen diseño foto visual crear",
-    programar: "programar código depurar sistema",
-    investigar: "investigar analizar datos",
-    negociar: "negociar ventas marketing negocio",
+    explicar: "explicar aprender enseñar explain learn teach",
+    verificar: "verificar comprobar fuente verdad verify check source truth",
+    escribir: "escribir mejorar texto redactar write improve text draft",
+    planificar: "planificar plan organizar decidir plan organize decide",
+    imagen: "imagen diseño foto visual crear image design photo visual create",
+    programar: "programar código depurar sistema code program debug system",
+    investigar: "investigar analizar datos research analyze data",
+    negociar: "negociar ventas marketing negocio negotiate sales marketing business",
   };
   var INTENTS = [
-    ["", "Todo"], ["explicar", "Explicar"], ["verificar", "Verificar"], ["escribir", "Escribir"],
-    ["planificar", "Planificar"], ["imagen", "Imagen"], ["programar", "Programar"],
-    ["investigar", "Investigar"], ["negociar", "Negociar"],
+    ["", L("Todo", "All")], ["explicar", L("Explicar", "Explain")], ["verificar", L("Verificar", "Verify")],
+    ["escribir", L("Escribir", "Write")], ["planificar", L("Planificar", "Plan")], ["imagen", L("Imagen", "Image")],
+    ["programar", L("Programar", "Code")], ["investigar", L("Investigar", "Research")], ["negociar", L("Negociar", "Business")],
   ];
-  var LEVELS = [["", "Todos"], ["native", "Nativo"], ["community", "Comunitario"], ["unverified", "No verificado"]];
+  var LEVELS = [["", L("Todos", "All")], ["native", L("Nativo", "Native")], ["community", L("Comunitario", "Community")], ["unverified", L("No verificado", "Unverified")]];
+
+  // Textos fijos de la página.
+  function applyStaticTexts() {
+    if (!EN) return;
+    document.documentElement.lang = "en";
+    document.title = "Escondidillas AI · AI shortcuts catalog";
+    var set = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+    set("eyebrow", "AI shortcuts catalog");
+    set("brand", "Escondidillas AI");
+    set("counts", "Opening the catalog…");
+    set("legend", "Green: a real command in an app. Amber: an instruction for any chatbot. Orange: unverified, may do nothing.");
+    set("clear", "Clear");
+    set("more", "See more cards");
+    set("status", "Loading cards…");
+    set("lbl-q", "Search");
+    set("lbl-cat", "Category");
+    $("q").setAttribute("placeholder", "Search: explain, verify, /plan…");
+    $("intents").setAttribute("aria-label", "Filter by intent");
+    $("levels").setAttribute("aria-label", "Filter by level");
+  }
 
   var state = { items: null, details: null, q: "", level: "", intent: "", cat: "", shown: PAGE, theme: "auto", copied: "" };
   var openKeys = {};
@@ -95,19 +131,22 @@
   }
   function readyPrompt(item, d) {
     if (d && d.x) return d.x;
-    return [item.c, "Interpreta esta etiqueta como la siguiente instrucción: " + item.d, "Aplica esa instrucción a esta tarea: [TEMA]."].join("\n");
+    return EN
+      ? [item.c, "Interpret this label as the following instruction: " + item.d, "Apply that instruction to this task: [TOPIC]."].join("\n")
+      : [item.c, "Interpreta esta etiqueta como la siguiente instrucción: " + item.d, "Aplica esa instrucción a esta tarea: [TEMA]."].join("\n");
   }
   function withTopic(prompt, topic) {
-    var tema = String(topic || "").trim() || "[TEMA]";
-    return prompt.split("[TEMA]").join(tema);
+    var tema = String(topic || "").trim();
+    if (!tema) return prompt;
+    return prompt.split("[TEMA]").join(tema).split("[TOPIC]").join(tema);
   }
 
   function applyTheme(t) {
     var root = document.documentElement;
     if (t === "light" || t === "dark") root.setAttribute("data-theme", t);
     else root.removeAttribute("data-theme");
-    $("theme").textContent = t === "dark" ? "Oscuro" : t === "light" ? "Claro" : "Auto";
-    $("theme").setAttribute("aria-label", t === "dark" ? "Tema oscuro" : t === "light" ? "Tema claro" : "Tema automático");
+    $("theme").textContent = t === "dark" ? L("Oscuro", "Dark") : t === "light" ? L("Claro", "Light") : "Auto";
+    $("theme").setAttribute("aria-label", t === "dark" ? L("Tema oscuro", "Dark theme") : t === "light" ? L("Tema claro", "Light theme") : L("Tema automático", "Automatic theme"));
   }
 
   function chips(el, list, key) {
@@ -126,7 +165,7 @@
     });
   }
 
-  function copyLabel(key, label) { return state.copied === key ? "Copiado" : label; }
+  function copyLabel(key, label) { return state.copied === key ? L("Copiado", "Copied") : label; }
 
   function card(item, dupes) {
     var d = state.details && state.details[item.i];
@@ -135,21 +174,21 @@
     var id = item.i;
     var h = '<article class="card ' + l + '" data-i="' + id + '">';
     h += '<div class="row"><h2>' + esc(item.c) + '</h2><span class="badge ' + l + '">' + esc(LEVEL_LABEL[l]) + "</span></div>";
-    h += '<p class="cat mt2">' + (FEATURED.indexOf(item.i) !== -1 ? '<span class="star">★ Destacado</span> · ' : "") + esc(item.g) + "</p>";
+    h += '<p class="cat mt2">' + (FEATURED.indexOf(item.i) !== -1 ? '<span class="star">★ ' + L("Destacado", "Featured") + '</span> · ' : "") + esc(item.g) + "</p>";
     h += '<p class="mt2">' + esc(item.d) + "</p>";
     if (d) h += '<p class="mt2 s muted">' + esc(d.e) + "</p>";
-    if ((dupes[item.c] || 0) > 1) h += '<p class="mt2 s warn">Este código tiene más de una ficha. No significa lo mismo en todos los entornos.</p>';
+    if ((dupes[item.c] || 0) > 1) h += '<p class="mt2 s warn">' + L("Este código tiene más de una ficha. No significa lo mismo en todos los entornos.", "This code has more than one card. It does not mean the same in every environment.") + '</p>';
     if (d) h += '<p class="mt2 s muted">' + esc(d.t) + "</p>";
     h += '<div class="actions">';
-    h += '<button type="button" class="btn" data-copy="code">' + copyLabel(id + ":code", "Copiar código") + "</button>";
-    h += '<button type="button" class="btn primary" data-copy="prompt">' + copyLabel(id + ":prompt", "Copiar instrucción") + "</button>";
+    h += '<button type="button" class="btn" data-copy="code">' + copyLabel(id + ":code", L("Copiar código", "Copy code")) + "</button>";
+    h += '<button type="button" class="btn primary" data-copy="prompt">' + copyLabel(id + ":prompt", L("Copiar instrucción", "Copy instruction")) + "</button>";
     h += "</div>";
-    h += "<details" + (openKeys[id] ? " open" : "") + "><summary>Por qué funciona y qué no promete</summary>";
-    h += '<p class="mt2 s"><b>Por qué funciona. </b>' + esc(WHY[l]) + "</p>";
-    h += '<p class="mt2 s"><b>Qué no promete. </b>' + esc(NOT_PROMISE[l]) + "</p>";
+    h += "<details" + (openKeys[id] ? " open" : "") + "><summary>" + L("Por qué funciona y qué no promete", "Why it works and what it does not promise") + "</summary>";
+    h += '<p class="mt2 s"><b>' + L("Por qué funciona. ", "Why it works. ") + '</b>' + esc(WHY[l]) + "</p>";
+    h += '<p class="mt2 s"><b>' + L("Qué no promete. ", "What it does not promise. ") + '</b>' + esc(NOT_PROMISE[l]) + "</p>";
     h += "<pre>" + esc(prompt) + "</pre>";
-    h += '<label class="topic">Probar con tu tema<input data-topic value="' + esc(topics[id] || "") + '" placeholder="Escribe el tema" aria-label="' + esc("Tema para " + item.c) + '"></label>';
-    h += '<button type="button" class="btn full" data-copy="topic">' + copyLabel(id + ":topic", "Copiar con mi tema") + "</button>";
+    h += '<label class="topic">' + L("Probar con tu tema", "Try it with your topic") + '<input data-topic value="' + esc(topics[id] || "") + '" placeholder="' + L("Escribe el tema", "Type your topic") + '" aria-label="' + esc(L("Tema para ", "Topic for ") + item.c) + '"></label>';
+    h += '<button type="button" class="btn full" data-copy="topic">' + copyLabel(id + ":topic", L("Copiar con mi tema", "Copy with my topic")) + "</button>";
     h += "</details></article>";
     return h;
   }
@@ -161,16 +200,16 @@
     if (items.length) {
       var uniq = {}, cats = {};
       items.forEach(function (x) { uniq[x.c] = 1; cats[x.g] = 1; });
-      $("counts").innerHTML = "<b>" + items.length + "</b> registros · <b>" + Object.keys(uniq).length + "</b> códigos · <b>" + Object.keys(cats).length + "</b> categorías";
+      $("counts").innerHTML = "<b>" + items.length + L("</b> registros · <b>", "</b> entries · <b>") + Object.keys(uniq).length + L("</b> códigos · <b>", "</b> codes · <b>") + Object.keys(cats).length + L("</b> categorías", "</b> categories");
     }
     var list = filtered();
     var visible = list.slice(0, state.shown);
-    $("status").textContent = state.items ? visible.length + " de " + list.length : $("error").innerHTML ? "" : "Cargando fichas…";
+    $("status").textContent = state.items ? visible.length + L(" de ", " of ") + list.length : $("error").innerHTML ? "" : L("Cargando fichas…", "Loading cards…");
     var dupes = {};
     items.forEach(function (x) { dupes[x.c] = (dupes[x.c] || 0) + 1; });
     $("cards").innerHTML = visible.map(function (x) { return card(x, dupes); }).join("");
     $("empty").innerHTML = state.items && list.length === 0
-      ? '<div class="box"><p><b>No encontré ese código.</b></p><p class="mt2 s muted">Prueba con «explicar» o «verificar».</p></div>'
+      ? '<div class="box"><p><b>' + L("No encontré ese código.", "No matching code.") + '</b></p><p class="mt2 s muted">' + L("Prueba con «explicar» o «verificar».", "Try \u201cexplain\u201d or \u201cverify\u201d.") + '</p></div>'
       : "";
     $("more").hidden = !(state.shown < list.length);
   }
@@ -183,7 +222,7 @@
       if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
       return a.localeCompare(b, "es");
     });
-    $("cat").innerHTML = '<option value="">Todas las categorías</option>' +
+    $("cat").innerHTML = '<option value="">' + L("Todas las categorías", "All categories") + '</option>' +
       list.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
     $("cat").value = list.indexOf(state.cat) !== -1 ? state.cat : "";
     state.cat = $("cat").value;
@@ -202,9 +241,9 @@
       setTimeout(function () { if (state.copied === key) { state.copied = ""; render(); } }, 1200);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copia este texto:", text); done(); });
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt(L("Copia este texto:", "Copy this text:"), text); done(); });
     } else {
-      window.prompt("Copia este texto:", text);
+      window.prompt(L("Copia este texto:", "Copy this text:"), text);
       done();
     }
   }
@@ -256,6 +295,7 @@
   });
 
   // Inicio
+  applyStaticTexts();
   state.q = load("atajos.q"); state.level = load("atajos.level");
   state.intent = load("atajos.intent"); state.cat = load("atajos.cat");
   state.theme = load("atajos.theme") || "auto";
@@ -263,7 +303,7 @@
   applyTheme(state.theme);
   render();
 
-  fetch("catalog/index.json")
+  fetch(EN ? "catalog/index.en.json" : "catalog/index.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
       var rank = function (x) { var k = FEATURED.indexOf(x.i); return k === -1 ? FEATURED.length : k; };
@@ -273,13 +313,13 @@
         .map(function (o) { return o.x; });
       fillCategories();
       render();
-      return fetch("catalog/details.json")
+      return fetch(EN ? "catalog/details.en.json" : "catalog/details.json")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { if (d) { state.details = d; render(); } })
         .catch(function () {});
     })
     .catch(function () {
-      $("error").innerHTML = '<div class="box"><p><b>No pude cargar el catálogo. Vuelve a intentar.</b></p><button type="button" class="btn primary mt3" onclick="location.reload()">Reintentar</button></div>';
+      $("error").innerHTML = '<div class="box"><p><b>' + L("No pude cargar el catálogo. Vuelve a intentar.", "The catalog could not load. Please try again.") + '</b></p><button type="button" class="btn primary mt3" onclick="location.reload()">' + L("Reintentar", "Retry") + '</button></div>';
       $("status").textContent = "";
     });
 })();

@@ -23,25 +23,25 @@
   <header class="top">
     <div class="row">
       <div class="minw">
-        <p class="eyebrow">Catálogo de atajos IA</p>
-        <h1>Escondidillas IA</h1>
+        <p class="eyebrow" id="eyebrow">Catálogo de atajos IA</p>
+        <h1 id="brand">Escondidillas IA</h1>
       </div>
       <button type="button" id="theme" class="btn small">Auto</button>
     </div>
     <p class="muted s" id="counts">Abriendo el catálogo…</p>
     <form role="search" onsubmit="return false">
-      <label class="sr" for="q">Buscar</label>
+      <label class="sr" id="lbl-q" for="q">Buscar</label>
       <input id="q" type="search" enterkeyhint="search" placeholder="Buscar: explicar, verificar, /plan…" autocomplete="off">
     </form>
   </header>
 
-  <p class="muted s mt3">Verde: comando real de una app. Ámbar: instrucción para cualquier chatbot. Naranja: no verificado, puede no hacer nada.</p>
+  <p class="muted s mt3" id="legend">Verde: comando real de una app. Ámbar: instrucción para cualquier chatbot. Naranja: no verificado, puede no hacer nada.</p>
 
   <div class="chips mt3" id="intents" role="toolbar" aria-label="Filtrar por intención"></div>
   <div class="chips mt2" id="levels" role="toolbar" aria-label="Filtrar por nivel"></div>
 
   <div class="row mt2 gap">
-    <label class="sr" for="cat">Categoría</label>
+    <label class="sr" id="lbl-cat" for="cat">Categoría</label>
     <select id="cat"><option value="">Todas las categorías</option></select>
     <button type="button" id="clear" class="btn">Limpiar</button>
   </div>
