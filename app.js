@@ -8,6 +8,8 @@
     "Códigos de Gemini no verificados",
     "No verificado o ambiguo",
   ];
+  // Fichas destacadas: aparecen primero, en este orden (por número de ficha).
+  var FEATURED = [370, 301, 211, 299, 296, 281, 74, 337, 42, 203, 52, 78];
   var LEVEL_LABEL = { native: "Nativo", community: "Atajo comunitario", unverified: "No verificado" };
   var WHY = {
     native:
@@ -133,7 +135,7 @@
     var id = item.i;
     var h = '<article class="card ' + l + '" data-i="' + id + '">';
     h += '<div class="row"><h2>' + esc(item.c) + '</h2><span class="badge ' + l + '">' + esc(LEVEL_LABEL[l]) + "</span></div>";
-    h += '<p class="cat mt2">' + esc(item.g) + "</p>";
+    h += '<p class="cat mt2">' + (FEATURED.indexOf(item.i) !== -1 ? '<span class="star">★ Destacado</span> · ' : "") + esc(item.g) + "</p>";
     h += '<p class="mt2">' + esc(item.d) + "</p>";
     if (d) h += '<p class="mt2 s muted">' + esc(d.e) + "</p>";
     if ((dupes[item.c] || 0) > 1) h += '<p class="mt2 s warn">Este código tiene más de una ficha. No significa lo mismo en todos los entornos.</p>';
@@ -264,7 +266,11 @@
   fetch("catalog/index.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
-      state.items = data;
+      var rank = function (x) { var k = FEATURED.indexOf(x.i); return k === -1 ? FEATURED.length : k; };
+      state.items = data
+        .map(function (x, pos) { return { x: x, pos: pos }; })
+        .sort(function (a, b) { return rank(a.x) - rank(b.x) || a.pos - b.pos; })
+        .map(function (o) { return o.x; });
       fillCategories();
       render();
       return fetch("catalog/details.json")
